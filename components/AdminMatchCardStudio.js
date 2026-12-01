@@ -60,9 +60,6 @@ export default function AdminMatchCardStudio({ teams = [], supabase, pub, onMess
     return () => { active = false; };
   }, [supabase, onMessage]);
 
-  useEffect(() => () => {
-    Object.values(customPhotos).forEach(item => { if (item?.url) URL.revokeObjectURL(item.url); });
-  }, [customPhotos]);
 
   function change(key, value) { setForm(v => ({ ...v, [key]: value })); }
   function choosePhoto(side, file) {
@@ -89,11 +86,7 @@ export default function AdminMatchCardStudio({ teams = [], supabase, pub, onMess
     if (form.teamA === form.teamB) { onMessage?.('Team A and Team B must be different.'); return; }
     setBusy(true);
     try {
-      if (currentNo) {
-        const { error } = await supabase.from('settings').upsert({ key: 'bjl_match_card_next_serial', value: String(nextNo) }, { onConflict: 'key' });
-        if (error) throw error;
-      }
-      const assigned = currentNo ? nextNo : nextNo;
+      const assigned = nextNo;
       const following = assigned + 1;
       const { error } = await supabase.from('settings').upsert({ key: 'bjl_match_card_next_serial', value: String(following) }, { onConflict: 'key' });
       if (error) throw error;
@@ -116,7 +109,7 @@ export default function AdminMatchCardStudio({ teams = [], supabase, pub, onMess
     try {
       const serial = await ensureSerial();
       const content = cardMarkup();
-      const win = window.open('', '_blank', 'noopener,noreferrer,width=1000,height=900');
+      const win = window.open('', '_blank', 'width=1000,height=900');
       if (!win) throw new Error('Pop-up blocked. Allow pop-ups for this website and try again.');
       win.document.open();
       win.document.write('<!doctype html><html><head><title>BJL Match Card ' + serial + '</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{margin:0;padding:12px;background:#fff;font-family:Arial,sans-serif}.bjl-match-card{width:100%;max-width:760px;margin:0 auto;box-shadow:none!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}.bjl-match-card img{object-fit:cover}@media print{body{padding:0}}</style></head><body>' + content + '<script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>');
