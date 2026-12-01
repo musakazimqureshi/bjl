@@ -419,6 +419,7 @@ export default function Admin() {
   const tsel = (k, label) => (<><label>{label}</label><select value={c[k] || ''} onChange={e => set(k, e.target.value)}><option value="">— Select a team —</option>{c[k] && !teams.some(x => x.name === c[k]) && <option value={c[k]}>{c[k]}</option>}{teams.map(x => <option key={x.id} value={x.name}>{x.name}</option>)}</select></>);
   const show = (k, l) => (<label><input type="checkbox" checked={c[k] !== '0'} onChange={e => set(k, e.target.checked ? '1' : '0')} style={{ width: 'auto' }} /> {l}</label>);
   const pa = p => supabase.storage.from('announcements').getPublicUrl(p).data.publicUrl;
+  const playerPhotoUrl = p => supabase.storage.from('player-photos').getPublicUrl(p).data.publicUrl;
   return (<div className="admin-shell">
     <aside className="admin-brand"><div className="admin-brand-mark">BJL</div><div><strong>BJL CONTROL</strong><small>SEASON 1 · ADMIN</small></div></aside>
     <header className="admin-topbar"><div><span className="admin-eyebrow">MANAGEMENT CONSOLE</span><h1>BJL Admin Dashboard</h1><p>Manage your tournament, teams, matches and player reviews in one place.</p></div><div className="admin-top-actions"><span className="admin-live"><i /> SYSTEM ONLINE</span><button className="btn admin-logout" onClick={logout}>Logout ↗</button></div></header>
@@ -444,8 +445,8 @@ export default function Admin() {
       <div className="card"><h3>Upcoming Match</h3>
         {tsel('next_a', 'Team A')}{tsel('next_b', 'Team B')}{inp('next_date', 'Date (DD MM YYYY)', 'date')}{inp('next_time', 'Time', 'time')}{inp('next_venue', 'Venue (Default: Dab Ground, Battagram)')}{show('next_show', 'Show on Homepage')}
         <button className="btn" onClick={() => save(['next_a', 'next_b', 'next_date', 'next_time', 'next_venue', 'next_show'])}>Save Changes</button></div></>)}
-    {tab === 'fixtures' && <AdminMatchCardStudio teams={teams} supabase={supabase} pub={pa} onMessage={setMsg} />}
-    {tab === 'socialCards' && <AdminSocialCardStudio teams={teams} supabase={supabase} pub={pa} onMessage={setMsg} />}
+    {tab === 'fixtures' && <AdminMatchCardStudio teams={teams} supabase={supabase} pub={playerPhotoUrl} onMessage={setMsg} />}
+    {tab === 'socialCards' && <AdminSocialCardStudio teams={teams} supabase={supabase} pub={playerPhotoUrl} onMessage={setMsg} />}
     {tab === 'whatsapp' && <WhatsAppAutomation teams={teams} objections={objections} />}
     {tab === 'membersComms' && <MembersCommunication teams={teams} />}
     {tab === 'objections' && (<div className="admin-objections-list">
