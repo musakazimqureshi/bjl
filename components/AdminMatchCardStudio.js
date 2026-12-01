@@ -74,6 +74,14 @@ export default function AdminMatchCardStudio({ teams = [], supabase, pub, onMess
     setCropDraft({ side, file, url, zoom: 1, panX: 0, panY: 0, naturalWidth: 0, naturalHeight: 0 });
   }
   function updateCrop(patch) { setCropDraft(v => v ? { ...v, ...patch } : v); }
+  function changeCropZoom(value) {
+    if (!cropDraft || !cropImageRef.current?.naturalWidth) { updateCrop({ zoom: value }); return; }
+    const boundsSize = 320, img = cropImageRef.current;
+    const scale = Math.max(boundsSize / img.naturalWidth, boundsSize / img.naturalHeight) * value;
+    const maxX = Math.max(0, (img.naturalWidth * scale - boundsSize) / 2);
+    const maxY = Math.max(0, (img.naturalHeight * scale - boundsSize) / 2);
+    updateCrop({ zoom: value, panX: Math.max(-maxX, Math.min(maxX, cropDraft.panX)), panY: Math.max(-maxY, Math.min(maxY, cropDraft.panY)) });
+  }
   function beginCropDrag(e) {
     e.preventDefault();
     dragRef.current = { x: e.clientX, y: e.clientY, panX: cropDraft.panX, panY: cropDraft.panY };
@@ -272,7 +280,7 @@ export default function AdminMatchCardStudio({ teams = [], supabase, pub, onMess
         </div>
         <div className="bjl-mc-crop-help">Move image with your finger or mouse · Face should sit inside the circle</div>
         <label className="bjl-mc-zoom-label">ZOOM <strong>{cropDraft.zoom.toFixed(1)}×</strong></label>
-        <input className="bjl-mc-zoom" type="range" min="1" max="3" step=".05" value={cropDraft.zoom} onChange={e => updateCrop({ zoom: Number(e.target.value) })} />
+        <input className="bjl-mc-zoom" type="range" min="1" max="3" step=".05" value={cropDraft.zoom} onChange={e => changeCropZoom(Number(e.target.value))} />
         <div className="bjl-mc-crop-actions"><button type="button" className="btn alt" onClick={cancelCrop}>Cancel</button><button type="button" className="btn" disabled={!cropDraft.naturalWidth} onClick={applyCrop}>Apply Crop & Use Photo</button></div>
       </div>
     </div>}
