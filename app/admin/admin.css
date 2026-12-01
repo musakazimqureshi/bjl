@@ -410,3 +410,18 @@
 .admin-fixture-actions{justify-content:flex-end;margin-top:14px}
 @media(max-width:760px){.admin-fixture-controls{grid-template-columns:1fr}.admin-fixture-controls .admin-fixture-venue{grid-column:auto}.admin-fixture-preview-top{align-items:flex-start;flex-direction:column}.admin-fixture-versus{grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);gap:5px;padding:18px 0}.admin-fixture-vs{width:43px;height:43px;border-width:4px;font-size:.8rem}.admin-fixture-meta{grid-template-columns:1fr;gap:10px}.admin-fixture-meta>div{border-right:0;border-bottom:1px solid #e6ebf2;padding:0 0 8px}.admin-fixture-meta>div:last-child{border:0;padding-bottom:0}.admin-fixture-team b{font-size:.72rem}}
 @media print{.admin-fixture-builder{display:none!important}}
+
+
+/* Enhanced match fixture metadata and print preview */
+.admin-fixture-number-field{padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#f7f9fc;color:#b51224;font-weight:950;letter-spacing:.06em}
+.admin-fixture-number-field small{display:block;margin-top:3px;color:#75839a;font-size:.68rem;font-weight:600;letter-spacing:0}
+.admin-fixture-matchno{margin-left:auto;min-width:112px;padding:9px 12px;text-align:center;background:#171b24;border-bottom:4px solid #b51224;color:#fff}
+.admin-fixture-matchno small,.admin-fixture-matchno b{display:block}
+.admin-fixture-matchno small{font-size:.62rem;color:#f3bdc4;letter-spacing:.1em;font-weight:900}
+.admin-fixture-matchno b{font-size:.75rem;margin-top:5px}
+.admin-fixture-regid{display:inline-block;margin:0 auto 8px;padding:5px 9px;border:1px solid #b51224;border-radius:5px;background:#fff3f4;color:#a30f20;font-size:.62rem;font-style:normal;font-weight:950;letter-spacing:.07em}
+.admin-fixture-instructions{margin-top:12px;padding:12px 14px;background:#f2f5f9;border-left:4px solid #b51224;color:#34445b}
+.admin-fixture-instructions b{display:block;color:#a30f20;font-size:.65rem;letter-spacing:.12em}
+.admin-fixture-instructions p{margin:5px 0 0;font-size:.76rem;line-height:1.5}
+.admin-fixture-controls textarea{width:100%;min-height:82px;padding:10px 12px;border:1px solid #dbe3ee;border-radius:10px;resize:vertical}
+@media(max-width:760px){.admin-fixture-matchno{min-width:84px;padding:7px}.admin-fixture-matchno b{font-size:.65rem}}
