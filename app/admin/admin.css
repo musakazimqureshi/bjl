@@ -98,3 +98,54 @@
 .admin-objection-form{margin:12px 0;padding:14px;border:1px solid #e5c2c8;border-radius:12px;background:#fff9fa}
 .admin-objection-mini{margin:10px 0;padding:10px;border-left:3px solid #c7354c;background:#fff7f8;border-radius:8px;font-size:.82rem}
 @media(max-width:760px){.admin-password-row{grid-template-columns:1fr}.admin-shell>.admin-tabs{height:auto!important;position:relative!important}}
+
+
+/* Admin-only Match Card Studio. No public-site selectors are changed. */
+.bjl-match-studio{display:grid;gap:18px}
+.bjl-mc-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 24px;border-radius:18px;background:linear-gradient(120deg,#101f36,#1d3b60 65%,#762b3a);color:#fff;box-shadow:0 14px 32px #142b4922}
+.bjl-mc-intro h2{margin:6px 0;color:#fff;font-size:1.55rem;font-weight:850;letter-spacing:-.03em}
+.bjl-mc-intro p{max-width:650px;margin:0;color:#d2deed;font-size:.86rem;line-height:1.55}
+.bjl-mc-kicker{font-size:.64rem;font-weight:850;letter-spacing:.16em;color:#f5c451}
+.bjl-mc-next{min-width:125px;padding:13px 16px;border:1px solid #ffffff38;border-radius:15px;background:#ffffff12;text-align:center}
+.bjl-mc-next small,.bjl-mc-next span{display:block;color:#d5e2f3;font-size:.65rem;font-weight:750;letter-spacing:.08em}
+.bjl-mc-next b{display:block;margin:2px 0;color:#f5c451;font-size:2.1rem;line-height:1.15}
+.bjl-mc-next span{font-size:.58rem;letter-spacing:0}
+.bjl-mc-editor{display:grid;grid-template-columns:minmax(280px,.82fr) minmax(0,1.18fr);gap:18px;align-items:start}
+.bjl-mc-controls h3{margin-bottom:15px!important}
+.bjl-mc-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bjl-mc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.bjl-mc-note{display:block;margin-top:12px;color:#74839a;line-height:1.5}
+.bjl-mc-preview-wrap{min-width:0}
+.bjl-mc-preview-label{margin:0 0 9px;color:#71829a;font-size:.66rem;font-weight:850;letter-spacing:.15em}
+.bjl-match-card{overflow:hidden;width:100%;max-width:760px;margin:0 auto;border:1px solid #d7e0eb;border-radius:20px;background:#f8fafc;color:#12243d;box-shadow:0 16px 40px #142b4920}
+.bjl-mc-topline{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 16px 17px;background:linear-gradient(120deg,#09172a,#18395e);color:#fff;text-align:center}
+.bjl-mc-topline span{font-size:1.08rem;font-weight:900;letter-spacing:.1em}
+.bjl-mc-topline b{color:#f5c451;font-size:.67rem;letter-spacing:.16em}
+.bjl-mc-heading{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;padding:16px 22px;background:#eaf0f7}
+.bjl-mc-heading span{color:#6c7d93;font-size:.65rem;font-weight:850;letter-spacing:.15em}
+.bjl-mc-heading strong{grid-column:2;grid-row:1/3;display:grid;place-items:center;min-width:62px;min-height:52px;padding:7px 12px;border-radius:13px;background:#d82c43;color:#fff;font-size:1.3rem}
+.bjl-mc-heading em{color:#18395e;font-size:1.02rem;font-style:normal;font-weight:850}
+.bjl-mc-teams{display:grid;grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);gap:9px;align-items:center;padding:22px 15px 18px}
+.bjl-mc-team{min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.bjl-mc-side{margin-bottom:10px;color:#8392a6;font-size:.63rem;font-weight:900;letter-spacing:.14em}
+.bjl-mc-photo-wrap{width:clamp(100px,15vw,150px);height:clamp(100px,15vw,150px);overflow:hidden;display:grid;place-items:center;border:5px solid #fff;border-radius:50%;background:#dce5f0;box-shadow:0 0 0 3px #d82c43,0 9px 22px #13294420}
+.bjl-mc-photo-wrap img{width:100%;height:100%;object-fit:cover;object-position:center 28%}
+.bjl-mc-no-photo{color:#73849b;font-size:.72rem;font-weight:900}
+.bjl-mc-team h3{width:100%;margin:15px 0 5px!important;color:#132b49!important;font-size:clamp(.85rem,1.5vw,1.1rem)!important;font-weight:900!important;overflow-wrap:anywhere}
+.bjl-mc-reg{margin:0 0 7px;color:#667b95;font-size:.65rem;font-weight:800;letter-spacing:.04em}
+.bjl-mc-team strong{color:#203b5d;font-size:.83rem;overflow-wrap:anywhere}
+.bjl-mc-team small{margin-top:3px;color:#78899e;font-size:.7rem}
+.bjl-mc-upload{display:block!important;width:100%;margin-top:10px!important;color:#43658c!important;font-size:.64rem!important;text-align:center}
+.bjl-mc-upload input{display:block;width:100%;margin-top:5px!important;padding:5px!important;font-size:.65rem!important}
+.bjl-mc-vs{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#122b49;color:#f5c451;font-size:.75rem;font-weight:950}
+.bjl-mc-detail{display:grid;grid-template-columns:.9fr .8fr 1.3fr;gap:8px;margin:0 18px;padding:14px;border:1px solid #e0e7f0;border-radius:13px;background:#fff}
+.bjl-mc-detail div{min-width:0;display:flex;flex-direction:column;gap:5px}
+.bjl-mc-detail small{color:#8190a4;font-size:.58rem;font-weight:900;letter-spacing:.12em}
+.bjl-mc-detail b{color:#1a3556;font-size:.76rem;overflow-wrap:anywhere}
+.bjl-mc-instructions{margin:14px 18px 18px;padding:14px 16px;border-left:4px solid #d82c43;border-radius:10px;background:#edf2f8}
+.bjl-mc-instructions b{color:#18395e;font-size:.67rem;font-weight:900;letter-spacing:.1em}
+.bjl-mc-instructions p{margin:7px 0 0;color:#455a74;font-size:.76rem;line-height:1.6;white-space:pre-wrap}
+.bjl-match-card footer{padding:13px 10px;background:#101f36;color:#f5c451;text-align:center;font-size:.62rem;font-weight:850;letter-spacing:.1em}
+.bjl-match-card footer span{padding:0 5px;color:#fff}
+@media(max-width:1050px){.bjl-mc-editor{grid-template-columns:1fr}.bjl-match-card{max-width:680px}}
+@media(max-width:560px){.bjl-mc-intro{align-items:flex-start;padding:17px;flex-direction:column}.bjl-mc-next{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}.bjl-mc-next b{font-size:1.5rem}.bjl-mc-teams{grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);gap:4px;padding:18px 7px 14px}.bjl-mc-photo-wrap{width:92px;height:92px}.bjl-mc-vs{width:30px;height:30px;font-size:.62rem}.bjl-mc-detail{margin:0 9px;padding:10px;gap:6px}.bjl-mc-detail b{font-size:.65rem}.bjl-mc-instructions{margin:10px 9px 12px}.bjl-mc-team h3{font-size:.76rem!important}.bjl-mc-upload{font-size:.58rem!important}.bjl-mc-actions>*{flex:1 1 100%}}
