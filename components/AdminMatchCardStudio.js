@@ -40,6 +40,9 @@ export default function AdminMatchCardStudio({ teams = [], supabase, pub, onMess
   const [currentNo, setCurrentNo] = useState(null);
   const [busy, setBusy] = useState(false);
   const [customPhotos, setCustomPhotos] = useState({});
+  const [cropDraft, setCropDraft] = useState(null);
+  const cropImageRef = useRef(null);
+  const dragRef = useRef(null);
   const cardRef = useRef(null);
   const teamA = teams.find(t => t.id === form.teamA) || null;
   const teamB = teams.find(t => t.id === form.teamB) || null;
@@ -67,10 +70,56 @@ export default function AdminMatchCardStudio({ teams = [], supabase, pub, onMess
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 15 * 1024 * 1024) {
       onMessage?.('Captain photo must be JPG, PNG or WEBP and no larger than 15 MB.'); return;
     }
-    setCustomPhotos(v => {
-      if (v[side]?.url) URL.revokeObjectURL(v[side].url);
-      return { ...v, [side]: { file, url: URL.createObjectURL(file) } };
+    const url = URL.createObjectURL(file);
+    setCropDraft({ side, file, url, zoom: 1, panX: 0, panY: 0, naturalWidth: 0, naturalHeight: 0 });
+  }
+  function updateCrop(patch) { setCropDraft(v => v ? { ...v, ...patch } : v); }
+  function beginCropDrag(e) {
+    e.preventDefault();
+    dragRef.current = { x: e.clientX, y: e.clientY, panX: cropDraft.panX, panY: cropDraft.panY };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  }
+  function moveCropDrag(e) {
+    if (!dragRef.current || !cropDraft) return;
+    const bounds = e.currentTarget.getBoundingClientRect();
+    const img = cropImageRef.current;
+    if (!img?.naturalWidth) return;
+    const scale = Math.max(bounds.width / img.naturalWidth, bounds.height / img.naturalHeight) * cropDraft.zoom;
+    const maxX = Math.max(0, (img.naturalWidth * scale - bounds.width) / 2);
+    const maxY = Math.max(0, (img.naturalHeight * scale - bounds.height) / 2);
+    updateCrop({
+      panX: Math.max(-maxX, Math.min(maxX, dragRef.current.panX + e.clientX - dragRef.current.x)),
+      panY: Math.max(-maxY, Math.min(maxY, dragRef.current.panY + e.clientY - dragRef.current.y))
     });
+  }
+  function finishCropDrag() { dragRef.current = null; }
+  function applyCrop() {
+    if (!cropDraft || !cropImageRef.current?.naturalWidth) return;
+    const img = cropImageRef.current, size = 600, viewport = 320;
+    const scale = Math.max(viewport / img.naturalWidth, viewport / img.naturalHeight) * cropDraft.zoom;
+    const left = (viewport - img.naturalWidth * scale) / 2 + cropDraft.panX;
+    const top = (viewport - img.naturalHeight * scale) / 2 + cropDraft.panY;
+    const sx = Math.max(0, -left / scale), sy = Math.max(0, -top / scale);
+    const sw = Math.min(img.naturalWidth - sx, viewport / scale);
+    const sh = Math.min(img.naturalHeight - sy, viewport / scale);
+    const canvas = document.createElement('canvas'); canvas.width = size; canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, size, size);
+    canvas.toBlob(blob => {
+      if (!blob) { onMessage?.('Photo crop could not be created. Please try again.'); return; }
+      const url = URL.createObjectURL(blob);
+      setCustomPhotos(v => {
+        if (v[cropDraft.side]?.url) URL.revokeObjectURL(v[cropDraft.side].url);
+        return { ...v, [cropDraft.side]: { file: blob, url } };
+      });
+      URL.revokeObjectURL(cropDraft.url);
+      setCropDraft(null);
+      onMessage?.('Captain photo cropped and applied to this match card.');
+    }, 'image/jpeg', .94);
+  }
+  function cancelCrop() {
+    if (cropDraft?.url) URL.revokeObjectURL(cropDraft.url);
+    setCropDraft(null);
   }
   async function reserveSerial() {
     if (currentNo) return currentNo;
@@ -214,5 +263,18 @@ export default function AdminMatchCardStudio({ teams = [], supabase, pub, onMess
         </article>
       </section>
     </div>
+    {cropDraft && <div className="bjl-mc-crop-overlay" role="dialog" aria-modal="true" aria-label="Crop captain photo">
+      <div className="bjl-mc-crop-dialog">
+        <div className="bjl-mc-crop-head"><div><span>PHOTO EDITOR</span><h3>Position Captain Photo</h3><p>Drag the photo to frame the face, then adjust zoom.</p></div><button type="button" onClick={cancelCrop} aria-label="Close crop editor">×</button></div>
+        <div className="bjl-mc-crop-stage" onPointerDown={beginCropDrag} onPointerMove={moveCropDrag} onPointerUp={finishCropDrag} onPointerCancel={finishCropDrag}>
+          <img ref={cropImageRef} src={cropDraft.url} alt="Crop preview" draggable="false" onLoad={e => updateCrop({ naturalWidth: e.currentTarget.naturalWidth, naturalHeight: e.currentTarget.naturalHeight })} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `translate(${cropDraft.panX}px,${cropDraft.panY}px) scale(${cropDraft.zoom})`}} />
+          <div className="bjl-mc-crop-guide"><span></span></div>
+        </div>
+        <div className="bjl-mc-crop-help">Move image with your finger or mouse · Face should sit inside the circle</div>
+        <label className="bjl-mc-zoom-label">ZOOM <strong>{cropDraft.zoom.toFixed(1)}×</strong></label>
+        <input className="bjl-mc-zoom" type="range" min="1" max="3" step=".05" value={cropDraft.zoom} onChange={e => updateCrop({ zoom: Number(e.target.value) })} />
+        <div className="bjl-mc-crop-actions"><button type="button" className="btn alt" onClick={cancelCrop}>Cancel</button><button type="button" className="btn" disabled={!cropDraft.naturalWidth} onClick={applyCrop}>Apply Crop & Use Photo</button></div>
+      </div>
+    </div>}
   </div>;
 }
