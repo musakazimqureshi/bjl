@@ -371,3 +371,42 @@
 .admin-wa-confirm{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:14px 0;padding:12px;border:1px solid #cfe7dc;border-radius:12px;background:#f3fbf7}
 .admin-wa-confirm b{width:100%;color:#245b43;font-size:.85rem}
 .admin-wa-confirm .btn{margin:0}
+
+
+/* Admin-only BJL match fixture generator */
+.admin-fixture-builder{margin-top:18px;padding:24px;background:#fff;border:1px solid #e2e9f2;border-radius:18px;box-shadow:0 8px 28px #152a460b}
+.admin-fixture-heading h3{margin:6px 0 7px;color:#1d3453;font-size:1.25rem;font-weight:850}
+.admin-fixture-heading p{margin:0 0 18px;color:#74839a;font-size:.86rem;line-height:1.6}
+.admin-fixture-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin-bottom:22px}
+.admin-fixture-controls>div{min-width:0}
+.admin-fixture-controls .admin-fixture-venue{grid-column:1/-1}
+.admin-fixture-warning{padding:12px 14px;border-radius:10px;background:#fff4e5;color:#965d12;font-weight:700;font-size:.84rem}
+.admin-fixture-preview-wrap{padding:16px;border:1px solid #e5ebf3;border-radius:15px;background:#f7f9fc}
+.admin-fixture-preview-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;color:#718098;font-size:.72rem}
+.admin-fixture-preview-top b{color:#2457a6;letter-spacing:.12em}
+.admin-fixture-preview{max-width:100%;padding:clamp(18px,3vw,32px);background:#fff;border:1px solid #dce3ed;border-top:8px solid #b51224;box-shadow:0 12px 30px #152a4610;color:#17243a;overflow:hidden}
+.admin-fixture-preview-brand{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid #e6ebf2}
+.admin-fixture-logo{width:58px;height:58px;flex:none;display:grid;place-items:center;background:#b51224;border:4px solid #171b24;color:#fff;font-size:20px;font-weight:950;transform:skew(-5deg)}
+.admin-fixture-preview-brand small,.admin-fixture-preview-brand strong,.admin-fixture-preview-brand span{display:block}
+.admin-fixture-preview-brand small{font-size:.62rem;letter-spacing:.16em;font-weight:900;color:#b51224}
+.admin-fixture-preview-brand strong{font-size:1.45rem;letter-spacing:.08em;color:#17243a}
+.admin-fixture-preview-brand span{font-size:.62rem;letter-spacing:.16em;font-weight:800;color:#78869a}
+.admin-fixture-versus{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);align-items:center;gap:10px;padding:24px 0}
+.admin-fixture-team{text-align:center;min-width:0}
+.admin-fixture-team img,.admin-fixture-avatar{width:clamp(78px,12vw,120px);height:clamp(78px,12vw,120px);margin:0 auto 10px;border-radius:50%;object-fit:cover;border:5px solid #f4dadd;box-shadow:0 0 0 2px #b51224}
+.admin-fixture-avatar{display:grid;place-items:center;background:#202938;color:#fff;font-size:2.2rem;font-weight:900}
+.admin-fixture-team small{display:block;color:#b51224;font-size:.62rem;font-weight:900;letter-spacing:.16em}
+.admin-fixture-team h4{margin:5px 0 8px;color:#17243a;font-size:clamp(.9rem,2vw,1.35rem);font-weight:900;overflow-wrap:anywhere}
+.admin-fixture-team span{display:block;color:#8793a5;font-size:.58rem;font-weight:900;letter-spacing:.14em}
+.admin-fixture-team b{display:block;margin-top:3px;color:#263951;font-size:.84rem;overflow-wrap:anywhere}
+.admin-fixture-vs{width:58px;height:58px;display:grid;place-items:center;margin:auto;border-radius:50%;background:#171b24;border:5px solid #b51224;color:#fff;font-size:1.05rem;font-weight:950;font-style:italic}
+.admin-fixture-meta{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;padding:15px 0;border-top:2px solid #202938;border-bottom:1px solid #e6ebf2}
+.admin-fixture-meta>div{min-width:0;padding:0 9px;border-right:1px solid #e6ebf2}
+.admin-fixture-meta>div:last-child{border:0}
+.admin-fixture-meta small,.admin-fixture-meta b{display:block}
+.admin-fixture-meta small{margin-bottom:5px;color:#b51224;font-size:.58rem;font-weight:900;letter-spacing:.14em}
+.admin-fixture-meta b{color:#263951;font-size:.78rem;overflow-wrap:anywhere}
+.admin-fixture-tagline{text-align:center;padding-top:13px;color:#78869a;font-size:.58rem;font-weight:900;letter-spacing:.13em}
+.admin-fixture-actions{justify-content:flex-end;margin-top:14px}
+@media(max-width:760px){.admin-fixture-controls{grid-template-columns:1fr}.admin-fixture-controls .admin-fixture-venue{grid-column:auto}.admin-fixture-preview-top{align-items:flex-start;flex-direction:column}.admin-fixture-versus{grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);gap:5px;padding:18px 0}.admin-fixture-vs{width:43px;height:43px;border-width:4px;font-size:.8rem}.admin-fixture-meta{grid-template-columns:1fr;gap:10px}.admin-fixture-meta>div{border-right:0;border-bottom:1px solid #e6ebf2;padding:0 0 8px}.admin-fixture-meta>div:last-child{border:0;padding-bottom:0}.admin-fixture-team b{font-size:.72rem}}
+@media print{.admin-fixture-builder{display:none!important}}
