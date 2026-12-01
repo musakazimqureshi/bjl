@@ -614,3 +614,5 @@
 @media(max-width:1050px){.bjl-social-layout{grid-template-columns:1fr}.social-card{max-width:580px}}
 @media(max-width:560px){.bjl-social-head{padding:17px;align-items:flex-start}.bjl-social-head h2{font-size:1.25rem}.bjl-social-seal{width:60px;height:60px;flex:0 0 60px;font-size:1rem}.bjl-social-controls{padding:13px}.social-card{min-height:690px;padding:22px 17px 18px}.bjl-social-photo{width:150px;height:150px}.bjl-social-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.bjl-social-actions button{flex-basis:100%}}
 @media print{.bjl-social-studio{display:block}.bjl-social-head,.bjl-social-tabs,.bjl-social-controls,.bjl-social-preview-label{display:none!important}.social-card{max-width:none;min-height:270mm;box-shadow:none;break-inside:avoid}}
+
+.bjl-social-opponent-photo{width:48px;height:48px;display:block;margin:0 auto 5px;border:2px solid #f4d27c;border-radius:50%;object-fit:cover;box-shadow:0 4px 12px #0004}
