@@ -12,6 +12,7 @@ export default function Admin() {
   const [email, setEmail] = useState(''); const [pw, setPw] = useState(''); const [msg, setMsg] = useState('');
   const [tab, setTab] = useState('overview'); const [c, setC] = useState({}); const [ann, setAnn] = useState([]); const [teams, setTeams] = useState([]); const [qs, setQs] = useState([]); const [qf, setQf] = useState({ body: '', book: 'نہج البلاغہ (سید رضیؒ)', ref: '' }); const [moms, setMoms] = useState([]); const [mf, setMf] = useState({ caption: '', date: '', files: [] });
   const [f, setF] = useState({ title: '', description: '', date: '', time: '', file: null });
+  const [fixture, setFixture] = useState({ teamA: '', teamB: '', date: '', time: '', venue: 'Dab Ground, Battagram' });
   const [objections, setObjections] = useState([]); const [objectionPlayer, setObjectionPlayer] = useState(null); const [objectionDraft, setObjectionDraft] = useState({ reason: '', raised_by: '', details: '' }); const [operationTeamId, setOperationTeamId] = useState(''); const [operationPlayerId, setOperationPlayerId] = useState('');
   const [profile, setProfile] = useState({ name: 'Musa Kazim Qureshi', role: 'Founder & Organizer · Battagram Junior League', bio: 'Building a strong cricket community in Battagram.', photo_path: '/demo-admin-avatar.svg' });
   const [profileFile, setProfileFile] = useState(null); const [profileSaving, setProfileSaving] = useState(false);
@@ -141,6 +142,81 @@ export default function Admin() {
     loadObjections();
   }
   const pub = p => supabase.storage.from('player-photos').getPublicUrl(p).data.publicUrl;
+  const captainOf = team => (team?.players || []).find(p => p.id === team.captain_id) || (team?.players || []).find(p => Number(p.seq) === 0) || (team?.players || [])[0] || null;
+  const fixtureA = teams.find(t => t.id === fixture.teamA) || null;
+  const fixtureB = teams.find(t => t.id === fixture.teamB) || null;
+  const fixtureCaptainA = captainOf(fixtureA);
+  const fixtureCaptainB = captainOf(fixtureB);
+  const fixturePhotoUrl = p => p ? pub(p) : '';
+  const fixtureDateLabel = fixture.date ? new Date(fixture.date + 'T00:00:00').toLocaleDateString('en-PK', { day: '2-digit', month: 'long', year: 'numeric' }) : 'Date to be announced';
+  const fixtureTimeLabel = fixture.time ? new Date('2000-01-01T' + fixture.time).toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit' }) : 'Time to be announced';
+  const escapeFixtureText = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  async function fixturePhotoData(team) {
+    const captain = captainOf(team);
+    const path = captain?.photo_path || captain?.photo || captain?.image_path;
+    if (!path) return '';
+    try {
+      const response = await fetch(pub(path), { mode: 'cors' });
+      if (!response.ok) return '';
+      const blob = await response.blob();
+      return await new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(blob);
+      });
+    } catch { return ''; }
+  }
+  function fixtureMarkup(photoA, photoB) {
+    const captainA = fixtureCaptainA;
+    const captainB = fixtureCaptainB;
+    const teamPhoto = (photo, captain, team) => photo
+      ? '<img class="captain-photo" src="' + photo + '" alt="Captain" />'
+      : '<div class="captain-photo captain-placeholder">' + escapeFixtureText((captain?.name || team?.name || 'B').slice(0, 1).toUpperCase()) + '</div>';
+    return '<main class="fixture-sheet"><header class="fixture-header"><div class="fixture-brand-mark">BJL</div><div><div class="fixture-kicker">BATTAGRAM JUNIOR LEAGUE</div><h1>SEASON 1</h1><p>OFFICIAL MATCH FIXTURE</p></div></header><div class="fixture-match"><section class="fixture-team">' + teamPhoto(photoA, captainA, fixtureA) + '<div class="fixture-team-label">TEAM A</div><h2>' + escapeFixtureText(fixtureA?.name || 'Team A') + '</h2><div class="fixture-captain-label">CAPTAIN</div><div class="fixture-captain-name">' + escapeFixtureText(captainA?.name || 'Captain details unavailable') + '</div></section><div class="fixture-vs">VS</div><section class="fixture-team">' + teamPhoto(photoB, captainB, fixtureB) + '<div class="fixture-team-label">TEAM B</div><h2>' + escapeFixtureText(fixtureB?.name || 'Team B') + '</h2><div class="fixture-captain-label">CAPTAIN</div><div class="fixture-captain-name">' + escapeFixtureText(captainB?.name || 'Captain details unavailable') + '</div></section></div><footer class="fixture-details"><div><small>DATE</small><b>' + escapeFixtureText(fixtureDateLabel) + '</b></div><div><small>TIME</small><b>' + escapeFixtureText(fixtureTimeLabel) + '</b></div><div><small>VENUE</small><b>' + escapeFixtureText(fixture.venue || 'Dab Ground, Battagram') + '</b></div></footer><div class="fixture-footer-line">ONE LEAGUE · ONE PASSION · ONE BATTAGRAM</div></main>';
+  }
+  function fixtureDocumentStyles() {
+    return '<style>*{box-sizing:border-box}body{margin:0;padding:28px;background:#eef1f5;font-family:Arial,Helvetica,sans-serif;color:#111827}.fixture-sheet{width:100%;max-width:1100px;min-height:620px;margin:0 auto;padding:42px 52px;background:#fff;border:2px solid #202938;position:relative;overflow:hidden}.fixture-sheet:before{content:"";position:absolute;top:0;left:0;width:100%;height:13px;background:linear-gradient(90deg,#b51224 0 36%,#171b24 36% 100%)}.fixture-header{display:flex;align-items:center;gap:18px;border-bottom:1px solid #e2e5eb;padding-bottom:22px}.fixture-brand-mark{width:76px;height:76px;display:grid;place-items:center;background:#b51224;color:#fff;font-size:28px;font-weight:900;border:5px solid #171b24;transform:skew(-5deg)}.fixture-kicker{font-size:15px;font-weight:900;letter-spacing:3px;color:#b51224}.fixture-header h1{font-size:34px;margin:4px 0;color:#111827;letter-spacing:2px}.fixture-header p{margin:0;font-size:12px;font-weight:800;letter-spacing:4px;color:#667085}.fixture-match{display:grid;grid-template-columns:1fr 120px 1fr;align-items:center;gap:22px;padding:36px 0 30px}.fixture-team{text-align:center;min-width:0}.captain-photo{width:150px;height:150px;object-fit:cover;border-radius:50%;border:7px solid #f1d7da;box-shadow:0 0 0 3px #b51224;display:block;margin:0 auto 15px}.captain-placeholder{display:grid;place-items:center;background:#202938;color:white;font-size:58px;font-weight:900}.fixture-team-label{font-size:12px;letter-spacing:3px;font-weight:900;color:#b51224}.fixture-team h2{font-size:28px;margin:8px 0 13px;line-height:1.12;overflow-wrap:anywhere}.fixture-captain-label{font-size:10px;font-weight:900;letter-spacing:2px;color:#778196}.fixture-captain-name{font-size:17px;font-weight:800;margin-top:4px}.fixture-vs{width:100px;height:100px;border-radius:50%;display:grid;place-items:center;background:#171b24;color:#fff;border:7px solid #b51224;font-size:28px;font-weight:1000;font-style:italic;margin:auto;box-shadow:0 8px 22px #11182724}.fixture-details{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:14px;border-top:2px solid #171b24;border-bottom:1px solid #e2e5eb;padding:20px 0}.fixture-details div{padding:0 12px;border-right:1px solid #e2e5eb}.fixture-details div:last-child{border:0}.fixture-details small{display:block;color:#b51224;font-size:10px;font-weight:900;letter-spacing:2px;margin-bottom:7px}.fixture-details b{display:block;font-size:16px;overflow-wrap:anywhere}.fixture-footer-line{text-align:center;padding-top:19px;font-size:11px;font-weight:900;letter-spacing:3px;color:#687386}@page{size:A4 landscape;margin:10mm}@media print{body{padding:0;background:#fff}.fixture-sheet{max-width:none;width:100%;min-height:0;height:175mm;border:1px solid #202938;break-inside:avoid}.fixture-match{padding:24px 0}.captain-photo{width:125px;height:125px}.fixture-team h2{font-size:24px}}</style>';
+  }
+  async function printFixturePdf() {
+    if (!fixtureA || !fixtureB || fixtureA.id === fixtureB.id) return setMsg('Please select two different registered teams.');
+    if (!fixture.date || !fixture.time || !fixture.venue.trim()) return setMsg('Please enter the match date, time and venue before printing.');
+    const win = window.open('', '_blank');
+    if (!win) return setMsg('Please allow pop-ups to print the match fixture.');
+    setMsg('Preparing your match fixture...');
+    const [photoA, photoB] = await Promise.all([fixturePhotoData(fixtureA), fixturePhotoData(fixtureB)]);
+    win.document.open();
+    win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>BJL Match Fixture</title>' + fixtureDocumentStyles() + '</head><body>' + fixtureMarkup(photoA, photoB) + '</body></html>');
+    win.document.close();
+    setMsg('Match card is ready. Choose Save as PDF in the print window.');
+    setTimeout(() => { try { win.focus(); win.print(); } catch {} }, 650);
+  }
+  async function downloadFixtureJpg() {
+    if (!fixtureA || !fixtureB || fixtureA.id === fixtureB.id) return setMsg('Please select two different registered teams.');
+    if (!fixture.date || !fixture.time || !fixture.venue.trim()) return setMsg('Please enter the match date, time and venue before downloading.');
+    setMsg('Creating JPG match card...');
+    try {
+      const [photoA, photoB] = await Promise.all([fixturePhotoData(fixtureA), fixturePhotoData(fixtureB)]);
+      const photoSvg = (data, x) => data ? '<image href="' + data + '" x="' + x + '" y="265" width="220" height="220" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip' + x + ')" />' : '<circle cx="' + (x + 110) + '" cy="375" r="110" fill="#202938"/><text x="' + (x + 110) + '" y="398" text-anchor="middle" font-size="82" font-weight="900" fill="#fff">' + escapeFixtureText((x === 150 ? fixtureCaptainA?.name : fixtureCaptainB?.name)?.slice(0,1) || 'B') + '</text>';
+      const teamSvg = (team, captain, x, label, photo) => '<g><circle cx="' + (x + 110) + '" cy="375" r="116" fill="#f5dfe2" stroke="#b51224" stroke-width="8"/>' + photoSvg(photo,x) + '<text x="' + (x+110) + '" y="535" text-anchor="middle" font-size="20" font-weight="900" letter-spacing="4" fill="#b51224">' + label + '</text><text x="' + (x+110) + '" y="585" text-anchor="middle" font-size="30" font-weight="900" fill="#171b24">' + escapeFixtureText(team.name) + '</text><text x="' + (x+110) + '" y="630" text-anchor="middle" font-size="15" font-weight="700" fill="#778196">CAPTAIN</text><text x="' + (x+110) + '" y="660" text-anchor="middle" font-size="20" font-weight="800" fill="#171b24">' + escapeFixtureText(captain?.name || 'Captain details unavailable') + '</text></g>';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="900" viewBox="0 0 1600 900"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#111722"/><stop offset="1" stop-color="#283448"/></linearGradient><clipPath id="clip150"><circle cx="260" cy="375" r="110"/></clipPath><clipPath id="clip1230"><circle cx="1340" cy="375" r="110"/></clipPath></defs><rect width="1600" height="900" fill="#f7f8fa"/><rect width="1600" height="18" fill="#b51224"/><rect y="18" width="1600" height="160" fill="url(#bg)"/><text x="95" y="105" font-size="62" font-weight="900" fill="#fff">BJL</text><text x="255" y="75" font-size="24" font-weight="900" letter-spacing="5" fill="#fff">BATTAGRAM JUNIOR LEAGUE</text><text x="255" y="125" font-size="40" font-weight="900" letter-spacing="4" fill="#e8edf5">SEASON 1 · OFFICIAL MATCH FIXTURE</text>' + teamSvg(fixtureA,fixtureCaptainA,150,'TEAM A',photoA) + teamSvg(fixtureB,fixtureCaptainB,1230,'TEAM B',photoB) + '<circle cx="800" cy="375" r="83" fill="#171b24" stroke="#b51224" stroke-width="12"/><text x="800" y="393" text-anchor="middle" font-size="52" font-weight="1000" font-style="italic" fill="#fff">VS</text><rect x="80" y="725" width="1440" height="2" fill="#171b24"/><g font-family="Arial,sans-serif" text-anchor="middle"><text x="300" y="785" font-size="20" font-weight="900" fill="#b51224">DATE</text><text x="300" y="830" font-size="27" font-weight="800" fill="#171b24">' + escapeFixtureText(fixtureDateLabel) + '</text><text x="800" y="785" font-size="20" font-weight="900" fill="#b51224">TIME</text><text x="800" y="830" font-size="27" font-weight="800" fill="#171b24">' + escapeFixtureText(fixtureTimeLabel) + '</text><text x="1300" y="785" font-size="20" font-weight="900" fill="#b51224">VENUE</text><text x="1300" y="830" font-size="25" font-weight="800" fill="#171b24">' + escapeFixtureText(fixture.venue) + '</text></g></svg>';
+      const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas'); canvas.width = 1600; canvas.height = 900;
+        const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0);
+        canvas.toBlob(file => {
+          if (!file) { setMsg('Could not create JPG. Please use Print / Save as PDF.'); URL.revokeObjectURL(url); return; }
+          const link = document.createElement('a'); const out = URL.createObjectURL(file);
+          link.href = out; link.download = 'BJL-Match-Fixture-' + (fixtureA.name || 'TeamA').replace(/[^a-z0-9]+/gi,'-') + '-vs-' + (fixtureB.name || 'TeamB').replace(/[^a-z0-9]+/gi,'-') + '.jpg';
+          link.click(); URL.revokeObjectURL(out); URL.revokeObjectURL(url); setMsg('JPG match card downloaded.');
+        }, 'image/jpeg', 0.94);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); setMsg('Could not render the JPG. Please use Print / Save as PDF.'); };
+      img.src = url;
+    } catch (error) { setMsg(error?.message || 'Could not create the match card.'); }
+  }
   function openTeamConfirmation(tm, captain, language) {
     if (tm.payment !== 'verified') return setMsg('Verify the team payment before sending a confirmation.');
     const rawPhone = String(captain?.mobile || '').replace(/[\\s()-]/g, '');
@@ -375,12 +451,44 @@ export default function Admin() {
         </article>
       </div>
     </section>)}
-    {tab === 'match' && (<><div className="card"><h3>Match Result</h3>
-      {tsel('winner_team', 'Winning Team')}{tsel('loser_team', 'Opposition Team')}{inp('winner_result', 'Result / Short Note (Optional)')}{inp('winner_date', 'Match Date', 'date')}{show('winner_show', 'Show on Homepage')}
-      <button className="btn" onClick={() => save(['winner_team', 'loser_team', 'winner_result', 'winner_date', 'winner_show'])}>Save Changes</button></div>
+    {tab === 'match' && (<>
+      <div className="card"><h3>Match Result</h3>
+        {tsel('winner_team', 'Winning Team')}{tsel('loser_team', 'Opposition Team')}{inp('winner_result', 'Result / Short Note (Optional)')}{inp('winner_date', 'Match Date', 'date')}{show('winner_show', 'Show on Homepage')}
+        <button className="btn" onClick={() => save(['winner_team', 'loser_team', 'winner_result', 'winner_date', 'winner_show'])}>Save Changes</button>
+      </div>
       <div className="card"><h3>Upcoming Match</h3>
-        {tsel('next_a', 'Team A')}{tsel('next_b', 'Team B')}{inp('next_date', 'Date', 'date')}{inp('next_time', 'Time', 'time')}{inp('next_venue', 'Venue (Default: Dab Ground, Battagram)')}{show('next_show', 'Show on Homepage')}
-        <button className="btn" onClick={() => save(['next_a', 'next_b', 'next_date', 'next_time', 'next_venue', 'next_show'])}>Save Changes</button></div></>)}
+        {tsel('next_a', 'Team A')}{tsel('next_b', 'Team B')}{inp('next_date', 'Date')}{inp('next_time', 'Time', 'time')}{inp('next_venue', 'Venue (Default: Dab Ground, Battagram)')}{show('next_show', 'Show on Homepage')}
+        <button className="btn" onClick={() => save(['next_a', 'next_b', 'next_date', 'next_time', 'next_venue', 'next_show'])}>Save Changes</button>
+      </div>
+      <section className="admin-fixture-builder">
+        <div className="admin-fixture-heading"><span className="admin-eyebrow">BJL SEASON 1 · ADMIN TOOL</span><h3>Match Card / Fixture Generator</h3><p>Select any two registered teams. Captain names and photos are filled automatically from their registration records.</p></div>
+        <div className="admin-fixture-controls">
+          <div><label htmlFor="fixture-team-a">Team A</label><select id="fixture-team-a" value={fixture.teamA} onChange={e => setFixture(v => ({ ...v, teamA: e.target.value }))}><option value="">Select registered team</option>{teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></div>
+          <div><label htmlFor="fixture-team-b">Team B</label><select id="fixture-team-b" value={fixture.teamB} onChange={e => setFixture(v => ({ ...v, teamB: e.target.value }))}><option value="">Select registered team</option>{teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></div>
+          <div><label htmlFor="fixture-date">Match Date</label><input id="fixture-date" type="date" value={fixture.date} onChange={e => setFixture(v => ({ ...v, date: e.target.value }))} /></div>
+          <div><label htmlFor="fixture-time">Match Time</label><input id="fixture-time" type="time" value={fixture.time} onChange={e => setFixture(v => ({ ...v, time: e.target.value }))} /></div>
+          <div className="admin-fixture-venue"><label htmlFor="fixture-venue">Match Location</label><input id="fixture-venue" value={fixture.venue} onChange={e => setFixture(v => ({ ...v, venue: e.target.value }))} placeholder="Dab Ground, Battagram" /></div>
+        </div>
+        {teams.length < 2 && <p className="admin-fixture-warning">At least two registered teams are required to create a match card.</p>}
+        {fixtureA && fixtureB && fixtureA.id === fixtureB.id && <p className="admin-fixture-warning">Please choose two different teams.</p>}
+        {fixtureA && fixtureB && fixtureA.id !== fixtureB.id && <div className="admin-fixture-preview-wrap">
+          <div className="admin-fixture-preview-top"><b>LIVE PREVIEW</b><span>Captain photos and names are loaded from team registration</span></div>
+          <div className="admin-fixture-preview" id="bjl-fixture-preview">
+            <div className="admin-fixture-preview-brand"><div className="admin-fixture-logo">BJL</div><div><small>BATTAGRAM JUNIOR LEAGUE</small><strong>SEASON 1</strong><span>OFFICIAL MATCH FIXTURE</span></div></div>
+            <div className="admin-fixture-versus">
+              {[{ team: fixtureA, captain: fixtureCaptainA, label: 'TEAM A' }, { team: fixtureB, captain: fixtureCaptainB, label: 'TEAM B' }].map((item, index) => <div className="admin-fixture-team" key={item.team.id}>
+                {item.captain?.photo_path ? <img src={fixturePhotoUrl(item.captain.photo_path)} alt={item.captain.name || 'Captain'} /> : <div className="admin-fixture-avatar">{(item.captain?.name || item.team.name || 'B').slice(0,1).toUpperCase()}</div>}
+                <small>{item.label}</small><h4>{item.team.name}</h4><span>CAPTAIN</span><b>{item.captain?.name || 'Captain details unavailable'}</b>
+              </div>)}
+              <div className="admin-fixture-vs">VS</div>
+            </div>
+            <div className="admin-fixture-meta"><div><small>DATE</small><b>{fixtureDateLabel}</b></div><div><small>TIME</small><b>{fixtureTimeLabel}</b></div><div><small>VENUE</small><b>{fixture.venue || 'Dab Ground, Battagram'}</b></div></div>
+            <div className="admin-fixture-tagline">ONE LEAGUE · ONE PASSION · ONE BATTAGRAM</div>
+          </div>
+          <div className="row admin-fixture-actions"><button className="btn" type="button" onClick={printFixturePdf}>Print / Save as PDF</button><button className="btn alt" type="button" onClick={downloadFixtureJpg}>Download JPG Image</button></div>
+        </div>}
+      </section>
+    </>)}
     {tab === 'objections' && (<div className="admin-objections-list">
       <div className="card"><h3>Player Objections Overview</h3><p>{objections.filter(o => o.status === 'open').length} open · {objections.length} total records</p></div>
       {objections.length === 0 && <div className="card">No player objections have been submitted.</div>}
