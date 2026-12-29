@@ -1,232 +1,121 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
+
+const ANNOUNCEMENT_SECONDS = 123;
+const ANNOUNCEMENT_URL = 'https://share.descript.com/embed/bZoglcW73ke';
 
 export default function PauseGate({ children }) {
   const pathname = usePathname();
+  const [stage, setStage] = useState('welcome');
+
+  useEffect(() => {
+    if (stage !== 'video') return undefined;
+    const timer = window.setTimeout(() => setStage('site-hold'), ANNOUNCEMENT_SECONDS * 1000);
+    return () => window.clearTimeout(timer);
+  }, [stage]);
+
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return children;
+
   return (
-    <div className="bjl-pause-page">
-      <style>{`
-        * { box-sizing: border-box; }
-        .bjl-pause-page {
-          min-height: 100svh;
-          width: 100%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: clamp(18px, 4vw, 44px);
-          color: #fff;
-          background:
-            radial-gradient(circle at 12% 8%, rgba(186, 35, 54, .28), transparent 34%),
-            radial-gradient(circle at 90% 92%, rgba(25, 72, 120, .32), transparent 36%),
-            linear-gradient(145deg, #050912 0%, #0b1422 52%, #080b12 100%);
-          font-family: Arial, Helvetica, sans-serif;
-          overflow-x: hidden;
-        }
-        .bjl-pause-wrap {
-          width: min(100%, 940px);
-          margin: 0 auto;
-          text-align: center;
-        }
-        .bjl-pause-brand {
-          display: inline-flex;
-          align-items: center;
-          gap: 11px;
-          margin-bottom: 24px;
-          padding: 8px 15px 8px 9px;
-          border: 1px solid rgba(255,255,255,.16);
-          border-radius: 999px;
-          background: rgba(255,255,255,.07);
-          box-shadow: 0 12px 40px rgba(0,0,0,.24);
-          letter-spacing: .16em;
-          font-size: 10px;
-          font-weight: 800;
-          color: #d8e0ec;
-        }
-        .bjl-pause-mark {
-          display: grid;
-          place-items: center;
-          width: 38px;
-          height: 38px;
-          border-radius: 50%;
-          background: linear-gradient(145deg, #e13b4d, #8e1428);
-          border: 1px solid rgba(255,255,255,.25);
-          box-shadow: 0 5px 20px rgba(206,31,58,.35);
-          font-size: 13px;
-          font-weight: 900;
-          letter-spacing: .03em;
-          color: white;
-        }
-        .bjl-pause-eyebrow {
-          margin: 0 0 10px;
-          color: #f18b98;
-          font-size: 11px;
-          font-weight: 800;
-          letter-spacing: .25em;
-          text-transform: uppercase;
-        }
-        .bjl-pause-title {
-          margin: 0 auto;
-          max-width: 800px;
-          font-size: clamp(28px, 5.2vw, 54px);
-          line-height: 1.04;
-          font-weight: 900;
-          letter-spacing: -.045em;
-          text-wrap: balance;
-          text-shadow: 0 5px 28px rgba(0,0,0,.42);
-        }
-        .bjl-pause-subtitle {
-          margin: 14px auto 26px;
-          max-width: 640px;
-          color: #bdc8d8;
-          font-size: clamp(14px, 2vw, 17px);
-          line-height: 1.7;
-        }
-        .bjl-pause-player-card {
-          margin: 0 auto;
-          padding: clamp(12px, 2vw, 18px);
-          max-width: 880px;
-          border: 1px solid rgba(255,255,255,.17);
-          border-radius: 24px;
-          background: linear-gradient(145deg, rgba(255,255,255,.105), rgba(255,255,255,.035));
-          box-shadow: 0 24px 80px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.12);
-          backdrop-filter: blur(18px);
-        }
-        .bjl-pause-player-heading {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 9px;
-          margin: 0 0 12px;
-          color: #f4f6fa;
-          font-size: 13px;
-          font-weight: 800;
-          letter-spacing: .08em;
-          text-transform: uppercase;
-        }
-        .bjl-pause-live-dot {
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          background: #e5485d;
-          box-shadow: 0 0 0 5px rgba(229,72,93,.14);
-        }
-        .bjl-pause-embed {
-          display: block;
-          width: 100%;
-          aspect-ratio: 16 / 9;
-          min-height: 190px;
-          border: 0;
-          border-radius: 15px;
-          background: #05070c;
-          overflow: hidden;
-        }
-        .bjl-pause-play-hint {
-          margin: 11px 0 0;
-          color: #aeb9c9;
-          font-size: 12px;
-          line-height: 1.5;
-        }
-        .bjl-pause-status {
-          position: relative;
-          margin: 22px auto 0;
-          max-width: 880px;
-          padding: clamp(19px, 3vw, 27px);
-          border: 1px solid rgba(226,64,82,.42);
-          border-radius: 20px;
-          background: linear-gradient(120deg, rgba(133,19,39,.25), rgba(255,255,255,.045));
-          box-shadow: 0 15px 45px rgba(0,0,0,.24);
-          text-align: left;
-        }
-        .bjl-pause-status-label {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          margin-bottom: 10px;
-          padding: 7px 11px;
-          border-radius: 999px;
-          background: rgba(214,48,69,.18);
-          border: 1px solid rgba(244,105,122,.3);
-          color: #ffb8c1;
-          font-size: 10px;
-          font-weight: 900;
-          letter-spacing: .15em;
-          text-transform: uppercase;
-        }
-        .bjl-pause-status h2 {
-          margin: 0 0 8px;
-          font-size: clamp(19px, 3vw, 26px);
-          line-height: 1.2;
-          font-weight: 900;
-          letter-spacing: -.02em;
-        }
-        .bjl-pause-status p {
-          margin: 0;
-          color: #c5cfdd;
-          font-size: 14px;
-          line-height: 1.75;
-        }
-        .bjl-pause-footer {
-          margin: 22px 0 0;
-          color: #8391a5;
-          font-size: 10px;
-          line-height: 1.7;
-          font-weight: 700;
-          letter-spacing: .15em;
-          text-transform: uppercase;
-        }
-        @media (max-width: 600px) {
-          .bjl-pause-page { align-items: flex-start; padding: 22px 13px; }
-          .bjl-pause-brand { margin-bottom: 19px; }
-          .bjl-pause-subtitle { margin-bottom: 19px; }
-          .bjl-pause-player-card { border-radius: 18px; }
-          .bjl-pause-embed { min-height: 170px; border-radius: 11px; }
-          .bjl-pause-status { border-radius: 16px; text-align: center; }
-        }
-      `}</style>
+    <>
+      {children}
 
-      <main className="bjl-pause-wrap">
-        <div className="bjl-pause-brand">
-          <span className="bjl-pause-mark">BJL</span>
-          <span>OFFICIAL WEBSITE · BATTAGRAM JUNIOR LEAGUE</span>
-        </div>
-
-        <p className="bjl-pause-eyebrow">A Message for Our Cricket Community</p>
-        <h1 className="bjl-pause-title">Welcome to Battagram Junior League</h1>
-        <p className="bjl-pause-subtitle">
-          Thank you for your interest, trust and support. Please listen to this official announcement from the BJL administration.
-        </p>
-
-        <section className="bjl-pause-player-card" aria-label="Official BJL announcement">
-          <div className="bjl-pause-player-heading">
-            <span className="bjl-pause-live-dot" />
-            Official Season 1 Announcement
+      {stage === 'welcome' && (
+        <div className="bjl-entry-screen">
+          <style>{styles}</style>
+          <div className="bjl-entry-card">
+            <div className="bjl-entry-brand"><span>BJL</span> BATTAGRAM JUNIOR LEAGUE</div>
+            <p className="bjl-entry-kicker">OFFICIAL WEBSITE · SEASON 1</p>
+            <h1>Welcome to Battagram Junior League</h1>
+            <p className="bjl-entry-copy">Before entering the website, please watch and listen to an important announcement from the BJL administration.</p>
+            <button className="bjl-entry-button" onClick={() => setStage('video')}>Continue to Official Announcement</button>
           </div>
-          <iframe
-            className="bjl-pause-embed"
-            src="https://share.descript.com/embed/bZoglcW73ke"
-            title="Battagram Junior League official Urdu announcement with still cricket-ground photo"
-            allow="autoplay; fullscreen; picture-in-picture"
-            allowFullScreen
-          />
-          <p className="bjl-pause-play-hint">Tap the play button to hear the complete announcement.</p>
-        </section>
+        </div>
+      )}
 
-        <section className="bjl-pause-status" aria-label="Website and tournament status">
-          <div className="bjl-pause-status-label">● Temporarily Paused</div>
-          <h2>BJL Season 1 and Website Services Are Temporarily on Hold</h2>
-          <p>
-            Due to adverse weather conditions and the current unsuitability of the ground, Battagram Junior League Season 1 has been temporarily paused. The BJL website and its online services are also temporarily unavailable during this period. Further updates will be shared when the situation changes.
-          </p>
-        </section>
+      {stage === 'video' && (
+        <div className="bjl-entry-screen bjl-video-screen">
+          <style>{styles}</style>
+          <div className="bjl-video-wrap">
+            <div className="bjl-entry-brand"><span>BJL</span> OFFICIAL ANNOUNCEMENT</div>
+            <h2>Important Message for Our Cricket Community</h2>
+            <div className="bjl-video-frame">
+              <iframe
+                src={ANNOUNCEMENT_URL + '?autoplay=1'}
+                title="BJL official announcement"
+                allow="autoplay; fullscreen; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+            <p className="bjl-video-note">The original BJL website will appear after the announcement.</p>
+          </div>
+        </div>
+      )}
 
-        <p className="bjl-pause-footer">
-          Thank you for your patience and continued support.
-          <br />
-          Administration · Battagram Junior League · Season 1
-        </p>
-      </main>
-    </div>
+      {stage === 'site-hold' && (
+        <div className="bjl-hold-overlay" role="dialog" aria-modal="true" aria-label="BJL website temporarily on hold">
+          <div className="bjl-hold-card">
+            <div className="bjl-hold-brand">BJL · BATTAGRAM JUNIOR LEAGUE</div>
+            <div className="bjl-hold-status"><span /> TEMPORARILY ON HOLD</div>
+            <h2>Tournament and Website Temporarily on Hold</h2>
+            <p>Battagram Junior League Season 1 and public website services are temporarily on hold due to current ground and weather conditions. The original website remains in place and will be available again when the hold is lifted.</p>
+            <div className="bjl-hold-foot">Thank you for your patience and support.</div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
+
+const styles = `
+  .bjl-entry-screen {
+    position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center;
+    justify-content: center; padding: 22px; overflow-y: auto; color: #fff;
+    background: radial-gradient(circle at 15% 10%, rgba(185,36,55,.30), transparent 35%),
+      radial-gradient(circle at 90% 90%, rgba(32,86,140,.28), transparent 38%),
+      linear-gradient(145deg,#050912,#0b1422 55%,#080b12);
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  .bjl-entry-card,.bjl-video-wrap { width: min(100%, 900px); text-align: center; }
+  .bjl-entry-card { padding: clamp(24px,5vw,58px); border: 1px solid rgba(255,255,255,.17);
+    border-radius: 26px; background: rgba(255,255,255,.065); box-shadow: 0 24px 80px rgba(0,0,0,.38); }
+  .bjl-entry-brand { display: inline-flex; align-items: center; gap: 11px; color: #dce5f2;
+    font-size: 11px; font-weight: 800; letter-spacing: .14em; }
+  .bjl-entry-brand span { display: grid; place-items: center; width: 42px; height: 42px;
+    border-radius: 50%; background: linear-gradient(145deg,#e13b4d,#8e1428); color: #fff; letter-spacing: 0; }
+  .bjl-entry-kicker { margin: 28px 0 12px; color: #f18b98; font-size: 11px; font-weight: 800; letter-spacing: .22em; }
+  .bjl-entry-card h1 { margin: 0; font-size: clamp(30px,6vw,54px); line-height: 1.08; font-weight: 900; }
+  .bjl-entry-copy { max-width: 650px; margin: 18px auto 28px; color: #c4cedc; font-size: 16px; line-height: 1.75; }
+  .bjl-entry-button { border: 0; border-radius: 999px; padding: 15px 25px; color: white;
+    background: linear-gradient(110deg,#d92e46,#9c1930); font-weight: 800; font-size: 14px;
+    cursor: pointer; box-shadow: 0 10px 28px rgba(190,35,58,.3); }
+  .bjl-entry-button:hover { filter: brightness(1.1); }
+  .bjl-video-wrap h2 { margin: 22px 0 16px; font-size: clamp(21px,4vw,32px); }
+  .bjl-video-frame { width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 18px;
+    background: #000; border: 1px solid rgba(255,255,255,.2); box-shadow: 0 24px 80px rgba(0,0,0,.5); }
+  .bjl-video-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .bjl-video-note { color: #aeb9c9; font-size: 13px; margin-top: 14px; }
+  .bjl-hold-overlay { position: fixed; inset: 0; z-index: 99998; display: flex; align-items: center;
+    justify-content: center; padding: 20px; background: rgba(4,8,15,.70); backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px); pointer-events: auto; font-family: Arial, Helvetica, sans-serif; }
+  .bjl-hold-card { width: min(100%,680px); padding: clamp(25px,5vw,44px); text-align: center;
+    color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 22px;
+    background: rgba(8,15,27,.86); box-shadow: 0 24px 90px rgba(0,0,0,.42); }
+  .bjl-hold-brand { color: #cbd5e3; font-size: 11px; font-weight: 800; letter-spacing: .17em; }
+  .bjl-hold-status { display: inline-flex; align-items: center; gap: 9px; margin: 24px 0 14px;
+    padding: 8px 13px; border-radius: 999px; color: #ffc0c8; background: rgba(210,42,65,.18);
+    border: 1px solid rgba(244,105,122,.35); font-size: 10px; font-weight: 900; letter-spacing: .13em; }
+  .bjl-hold-status span { width: 8px; height: 8px; border-radius: 50%; background: #ed5368; }
+  .bjl-hold-card h2 { margin: 0 0 14px; font-size: clamp(25px,5vw,39px); line-height: 1.12; }
+  .bjl-hold-card p { margin: 0; color: #c5cfdd; font-size: 15px; line-height: 1.8; }
+  .bjl-hold-foot { margin-top: 23px; color: #aeb9c9; font-size: 12px; }
+  @media(max-width:600px) {
+    .bjl-entry-screen { padding: 14px; }
+    .bjl-entry-card { border-radius: 19px; }
+    .bjl-video-frame { border-radius: 12px; }
+    .bjl-hold-overlay { padding: 13px; }
+    .bjl-hold-card { border-radius: 17px; }
+  }
+`;
