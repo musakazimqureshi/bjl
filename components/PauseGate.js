@@ -1,6 +1,10 @@
 'use client';
 
-export default function PauseGate() {
+import { usePathname } from 'next/navigation';
+
+export default function PauseGate({ children }) {
+  const pathname = usePathname();
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) return children;
   return (
     <div className="bjl-pause-page">
       <style>{`
@@ -201,8 +205,8 @@ export default function PauseGate() {
           </div>
           <iframe
             className="bjl-pause-embed"
-            src="https://share.descript.com/embed/lIWx6ylSyM8"
-            title="Battagram Junior League official Urdu announcement"
+            src="https://share.descript.com/embed/bZoglcW73ke"
+            title="Battagram Junior League official Urdu announcement with still cricket-ground photo"
             allow="autoplay; fullscreen; picture-in-picture"
             allowFullScreen
           />
